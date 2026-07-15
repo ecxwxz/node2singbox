@@ -1,0 +1,224 @@
+{
+  "log": {},
+  "dns": {
+    "final": "proxy-dns",
+    "strategy": "prefer_ipv4",
+    "rules": [
+      {
+        "rule_set": "adblock",
+        "action": "reject"
+      },
+      {
+        "clash_mode": "global",
+        "action": "route",
+        "server": "proxy-dns"
+      },
+      {
+        "clash_mode": "direct",
+        "action": "route",
+        "server": "direct-dns"
+      },
+      {
+        "rule_set": "geosite-private",
+        "action": "route",
+        "server": "direct-dns"
+      },
+      {
+        "rule_set": "geosite-cn",
+        "action": "route",
+        "server": "direct-dns"
+      }
+    ],
+    "servers": [
+      {
+        "type": "tcp",
+        "tag": "proxy-dns",
+        "server": "8.8.8.8",
+        "server_port": 53,
+        "detour": "proxy"
+      },
+      {
+        "type": "udp",
+        "tag": "direct-dns",
+        "server": "223.5.5.5",
+        "server_port": 53,
+        "inet4_bind_address": "192.168.0.107"
+      }
+    ]
+  },
+  "http_clients": [
+    {
+      "tag": "rule-set-download",
+      "detour": "proxy"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "auto_route": true,
+      "endpoint_independent_nat": false,
+      "mtu": 9000,
+      "platform": {
+        "http_proxy": {
+          "enabled": true,
+          "server": "127.0.0.1",
+          "server_port": 2080
+        }
+      },
+      "stack": "system",
+      "strict_route": false
+    },
+    {
+      "type": "mixed",
+      "tag": "mixed-in",
+      "listen": "127.0.0.1",
+      "listen_port": 2080,
+      "users": []
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "selector",
+      "tag": "proxy",
+      "outbounds": []
+    },
+    {
+      "type": "urltest",
+      "tag": "auto",
+      "outbounds": [],
+      "interval": "10m",
+      "tolerance": 50,
+      "url": "http://www.gstatic.com/generate_204"
+    },
+    {
+      "type": "direct",
+      "tag": "direct",
+      "inet4_bind_address": "192.168.0.107"
+    }
+  ],
+  "route": {
+    "auto_detect_interface": false,
+    "default_interface": "WLAN",
+    "default_domain_resolver": "direct-dns",
+    "default_http_client": "rule-set-download",
+    "final": "proxy",
+    "rules": [
+      {
+        "port": 53,
+        "action": "hijack-dns"
+      },
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "clash_mode": "direct",
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "clash_mode": "global",
+        "action": "route",
+        "outbound": "proxy"
+      },
+      {
+        "rule_set": "adblock",
+        "action": "reject"
+      },
+      {
+        "ip_is_private": true,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geosite-private",
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geosite-cn",
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": [
+          "geoip-cn-ipv4",
+          "geoip-cn-ipv6"
+        ],
+        "action": "route",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "adblock",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/REIJI007/AdBlock_Rule_For_Sing-box/main/adblock_reject.srs",
+        "http_client": "rule-set-download",
+        "update_interval": "1h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-private",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/lurixo/sing-box-rules/dev/geosite/geosite-private.srs",
+        "http_client": "rule-set-download"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-cryptocurrency",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/lurixo/sing-box-rules/dev/geosite/geosite-cryptocurrency.srs",
+        "http_client": "rule-set-download"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-binance",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/lurixo/sing-box-rules/dev/geosite/geosite-binance.srs",
+        "http_client": "rule-set-download"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/lurixo/sing-box-rules/dev/geosite/geosite-cn.srs",
+        "http_client": "rule-set-download"
+      },
+      {
+        "type": "remote",
+        "tag": "geoip-cn-ipv4",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/lurixo/sing-box-rules/dev/geoip/geoip-cn-ipv4.srs",
+        "http_client": "rule-set-download"
+      },
+      {
+        "type": "remote",
+        "tag": "geoip-cn-ipv6",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/lurixo/sing-box-rules/dev/geoip/geoip-cn-ipv6.srs",
+        "http_client": "rule-set-download"
+      }
+    ]
+  },
+  "experimental": {
+    "clash_api": {
+      "external_controller": "127.0.0.1:9090",
+      "secret": "",
+      "default_mode": "Rule"
+    },
+    "cache_file": {
+      "enabled": true,
+      "cache_id": "sfw-generated-v1"
+    }
+  }
+}
